@@ -1,6 +1,6 @@
 ---
 name: toft-sdk
-description: Write an app that runs on Toft — what the platform sets in its environment, how it is detected and built, what `toft.toml` declares (env, storage, jobs, schedules, runtime pins), and the Toft app SDK for Python, Node, Go and R (`toft.app.can`, scratch and storage, the app's JSON document, Slack and email, background jobs and their status page, who the viewer is and their role). Load it when writing or fixing code that will be deployed to Toft, when an app works locally and misbehaves once deployed, or when an app needs to send a notification, store a file, or start background work.
+description: Write an app that runs on Toft — what the platform sets in its environment, how it is detected and built, what `toft.toml` declares (env, storage, jobs, schedules, runtime pins), and the Toft app SDK for Python, Node, Go and R (`toft.app.can`, scratch and storage, the app's JSON document, Slack and email, background jobs and their status page, who the viewer is and their role, and calling Bedrock or OpenRouter models through Toft). Load it when writing or fixing code that will be deployed to Toft, when an app works locally and misbehaves once deployed, or when an app needs to send a notification, store a file, call a model, or start background work.
 ---
 
 # Writing an app for Toft
@@ -662,6 +662,47 @@ not allowed on it, `unknown_capability` (400) for a kind that is not one of the
 three (its hint names the kinds — pass `"sharepoint"`, never `"sharepoint.token"`), `token_too_wide` (409). `access_token("")` and Python's
 `azure_credential` (Node's `azureCredential`) of anything but `sharepoint`/`onedrive` are `bad_request`.
 A job may use one too.
+
+### Calling a model
+
+Where an administrator attached **Amazon Bedrock** or **OpenRouter** to the app,
+call models with the provider's own client — no Toft SDK call, and no key of
+your own. Toft sets the client's environment when the app starts, with the
+app's own token as the key, and every call goes through Toft, which holds the
+real credential, meters the call and enforces the app's budget.
+
+| Attached | Toft sets | So this works unchanged |
+|---|---|---|
+| Bedrock | `AWS_BEARER_TOKEN_BEDROCK`, `AWS_ENDPOINT_URL_BEDROCK_RUNTIME`, `ANTHROPIC_BEDROCK_BASE_URL`, and `AWS_REGION` if you set none | `boto3.client("bedrock-runtime").converse(...)`, the AWS SDK for JavaScript, Go and R (paws), Anthropic's `AnthropicBedrock()` |
+| OpenRouter | `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` | `OpenAI(base_url=os.environ["OPENROUTER_BASE_URL"], api_key=os.environ["OPENROUTER_API_KEY"])` — an OpenAI client needs `base_url` passed; Toft never sets `OPENAI_BASE_URL` |
+
+```python
+import boto3
+br = boto3.client("bedrock-runtime")          # endpoint, token and region from the environment
+r = br.converse(modelId="us.anthropic.claude-haiku-4-5-20251001-v1:0",
+                messages=[{"role": "user", "content": [{"text": "Summarise this"}]}])
+```
+
+- **Check first**: `toft.app.can("bedrock")` / `can("openrouter")` is true while
+  it is attached; say on the page that the app has no model access when it is not.
+- **Only the models the connection offers.** Anything else is refused
+  `model_not_offered`; OpenRouter's `GET /models` through `OPENROUTER_BASE_URL`
+  lists what is offered. `InvokeModel` works for Anthropic models only — call any
+  other model with `converse`.
+- **Refusals arrive as the SDK's own error**, with Toft's code at the start of the
+  message: `toft: model_budget_exceeded: …` (429, the app's daily or monthly
+  budget is spent), `model_calls_in_flight` (429, eight calls already open — wait),
+  `bedrock_not_attached` / `openrouter_not_attached`, `bedrock_disabled`,
+  `invoke_not_offered`. A budget refusal is not worth retrying until the day or
+  month turns.
+- **A job's calls are counted against its run** — use the same client in a job.
+- **Attaching takes effect on the next start**, and the app's own values for these
+  names are shadowed while attached. Detaching stops the next call at once.
+- **The bearer token applies to every Bedrock service in the AWS SDK**, so an app
+  that also calls Bedrock agents or knowledge bases with its own role will see
+  those calls fail while Bedrock is attached.
+- Toft records tokens and cost per call, never the prompt or the reply. The app's
+  people see its spend on the app's Integrations tab.
 
 ### Background work
 
