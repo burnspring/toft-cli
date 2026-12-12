@@ -542,6 +542,7 @@ toft visibility                        # private | authenticated | public
 toft visibility authenticated
 toft hostname reports.example.com --on # admin only: the app at its own hostname's root
 toft hostname --off                    # back to /apps/<slug>; --clear forgets the name
+toft models                            # the model labels the app may call; * is each kind's default
 toft deployments list                  # newest first, * is serving
 toft deployments prune --yes           # all but the serving one
 toft deployments delete 4f1a2b --yes   # a unique prefix (6+ characters) is enough
@@ -589,6 +590,21 @@ timing, as the install recorded it) beside the status fields.
   `sensitive_default` (a secret with a default), `env_entry_invalid`,
   `invalid_env_name`, `reserved_env_name`. Send secrets with `toft env set
   --from-file`.
+
+**Models**
+
+- **`toft models [app]`** lists the labels the app may call through the model
+  gateway — one row per label: kind (`bedrock`, `openrouter`), label, the model
+  it resolves to now, display name and the input/output price per million
+  tokens; `*` marks each kind's default. `--json` is one install object per
+  line (`kind`, `name`, `model`, `display_name`, `input_per_mtok`,
+  `output_per_mtok`, `cache_read_per_mtok`, `cache_write_per_mtok`,
+  `default`), none when nothing is attached. The app names a **label** as its
+  model (`default`), never the provider id — that is refused `label_unknown`.
+  An empty list means no model connection is attached and switched on: an
+  administrator attaches one. Owners and editors, on a key or `--session`; a
+  deploy key is refused (exit 3). The app's own code reads the same list with
+  the SDK's `models()` (`toft-sdk` skill).
 
 **Settings and history**
 

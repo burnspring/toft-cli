@@ -384,7 +384,7 @@ Codes worth handling (all `retryable: false` unless noted):
 
 | Area | Codes |
 |---|---|
-| raised by the SDK before any request | `bad_request` — an argument it will not send: blank text, an empty session id or job name, a `jobs.list` status that is not one of the eight run statuses (Node exports them as `RUN_STATUSES`, named and on the default `toft`), a `limit` out of range (Python and Node 1–200; Go and R non-negative — the API itself reads a `limit` outside 1–200, 0 included, as its default 50, silently), `progress` outside 0–100, `app.can("")`, `access_token("")`, a non-JSON body (NaN included), app data that is not an object (R: anything but a named list), a Python or Node `data.update()` given anything but a function, a scratch path outside the scratch root, an unreadable local file or a directory where a file was wanted, an object name that is not a string — `None`/`null` included — or a source path that is not a string, with the call that was made in the hint (`download(5)` is told `download("…")`), a `wait()` timeout that is negative, NaN or infinite or a `wait()` or `tail()` poll interval that is not positive (`tail` in Python and Node; all four, a finished run included; 0 is a valid timeout — Go's `PollInterval` left at its zero value means the 2 s default, and only a negative one is refused), a logs cursor that is negative or not a whole number (all four), a `data.update()` `attempts` that is not a whole number from 1 (all four: Go's `UpdateN`, R's `app_data_update(attempts =)`), a Go `Data.Update`/`UpdateN` given a nil function, an R `store_*()` call given no store or no object name (`store_list()`, `store_download(s)`), a Python `jobs.list(job="")` / `mine(job="")` (refused, not read as no filter). `not_found` — a local file that is not there (all four). `off_platform` — the platform's variables are absent, or a run handle made outside a job. Also `no_viewer`, `would_outlive_request`, `no_recipient`, `no_output` (a write with no output location), `storage_env_invalid` (a `TOFT_STORAGE` that is not JSON or not an array (`{}` included), an entry that is not an object, one without its `name`, `kind` or `access`, a `kind` other than `volume`/`store` or an `access` other than `read`/`write`/`full` — in all four, held to one shared vector; `path` is optional — a store reached by signed URL has none), `not_json` (`output_json()` / `outputJson()` / `OutputJSON` / `job_output(json = TRUE)` on bytes that are not JSON, an output written empty included, in all four — Go's `OutputJSON` answers `false` beside it, `true` only when `v` was filled; no output at all is `None`/`null`/`false`/`NULL`). A role word that is not one — `at_least("superuser")`, `caller_can(h, "")` — is `bad_request` (Go: `AtLeast` panics with that `*toft.Error`, having only a bool to return); `system`, `app` and `unknown` are roles and answer false. Every refusal an SDK raises itself carries a `hint`. Node: a negative or NaN `rateLimitTimeout`; any option a call does not take — `data.set(doc, { if_version })`, `storage(name, { fold })`, `jobs.list({ jobb })`, and an options object handed to a call that takes none, an empty `{}` included — `accessToken(kind, {…})`, `azureCredential(kind, {…})`, `data.get({…})`, `jobs.get(id, {…})`, `caller(h, {…})`, `mounts({…})`, `notify.status(id, {…})`, a run's `cancel`/`refresh`/`logs`/`output`, `progress(p, m, {…})`, `writeOutput(d, {…})`, `writeOutputJson(v, {…})`, `newSessionId({…})`, `app.name`/`mode`/`basePath`/`policy`/`capabilities`/`refresh({…})`, `app.can(c, {…})`, `viewer(h, {…})`, `respond(run, req, {…})`, `caller.atLeast(role, {…})`, `Run.fromEnv({…})`, a `Mount`'s `put`/`upload`/`download`/`remove` — is `bad_request` naming what it does take (a snake_case spelling gets the camelCase name in the hint); `run.logs(afterSeq)` takes a whole number from 0 and refuses anything else, an options object included; `notify.email(message, { idempotencyKey })` takes its key in either place, and two different ones are `bad_request`, and `jobs.list("name")` is `bad_request` — pass `list({ job: "name" })`; `RUN_STATUSES` and `TERMINAL_STATUSES` are read-only (`add` throws). Go adds `write_failed` (a local disk write), `scratch_unavailable`, `entropy_unavailable` |
+| raised by the SDK before any request | `bad_request` — an argument it will not send: blank text, an empty session id or job name, a `jobs.list` status that is not one of the eight run statuses (Node exports them as `RUN_STATUSES`, named and on the default `toft`), a `limit` out of range (Python and Node 1–200; Go and R non-negative — the API itself reads a `limit` outside 1–200, 0 included, as its default 50, silently), `progress` outside 0–100, `app.can("")`, `access_token("")`, a non-JSON body (NaN included), app data that is not an object (R: anything but a named list), a Python or Node `data.update()` given anything but a function, a scratch path outside the scratch root, an unreadable local file or a directory where a file was wanted, an object name that is not a string — `None`/`null` included — or a source path that is not a string, with the call that was made in the hint (`download(5)` is told `download("…")`), a `wait()` timeout that is negative, NaN or infinite or a `wait()` or `tail()` poll interval that is not positive (`tail` in Python and Node; all four, a finished run included; 0 is a valid timeout — Go's `PollInterval` left at its zero value means the 2 s default, and only a negative one is refused), a logs cursor that is negative or not a whole number (all four), a `data.update()` `attempts` that is not a whole number from 1 (all four: Go's `UpdateN`, R's `app_data_update(attempts =)`), a Go `Data.Update`/`UpdateN` given a nil function, an R `store_*()` call given no store or no object name (`store_list()`, `store_download(s)`), a Python `jobs.list(job="")` / `mine(job="")` (refused, not read as no filter). `not_found` — a local file that is not there (all four). `off_platform` — the platform's variables are absent, or a run handle made outside a job. Also `no_viewer`, `would_outlive_request`, `no_recipient`, `no_output` (a write with no output location), `storage_env_invalid` (a `TOFT_STORAGE` that is not JSON or not an array (`{}` included), an entry that is not an object, one without its `name`, `kind` or `access`, a `kind` other than `volume`/`store` or an `access` other than `read`/`write`/`full` — in all four, held to one shared vector; `path` is optional — a store reached by signed URL has none), `not_json` (`output_json()` / `outputJson()` / `OutputJSON` / `job_output(json = TRUE)` on bytes that are not JSON, an output written empty included, in all four — Go's `OutputJSON` answers `false` beside it, `true` only when `v` was filled; no output at all is `None`/`null`/`false`/`NULL`). A role word that is not one — `at_least("superuser")`, `caller_can(h, "")` — is `bad_request` (Go: `AtLeast` panics with that `*toft.Error`, having only a bool to return); `system`, `app` and `unknown` are roles and answer false. Every refusal an SDK raises itself carries a `hint`. Node: a negative or NaN `rateLimitTimeout`; any option a call does not take — `data.set(doc, { if_version })`, `storage(name, { fold })`, `jobs.list({ jobb })`, and an options object handed to a call that takes none, an empty `{}` included — `accessToken(kind, {…})`, `azureCredential(kind, {…})`, `models({…})`, `data.get({…})`, `jobs.get(id, {…})`, `caller(h, {…})`, `mounts({…})`, `notify.status(id, {…})`, a run's `cancel`/`refresh`/`logs`/`output`, `progress(p, m, {…})`, `writeOutput(d, {…})`, `writeOutputJson(v, {…})`, `newSessionId({…})`, `app.name`/`mode`/`basePath`/`policy`/`capabilities`/`refresh({…})`, `app.can(c, {…})`, `viewer(h, {…})`, `respond(run, req, {…})`, `caller.atLeast(role, {…})`, `Run.fromEnv({…})`, a `Mount`'s `put`/`upload`/`download`/`remove` — is `bad_request` naming what it does take (a snake_case spelling gets the camelCase name in the hint); `run.logs(afterSeq)` takes a whole number from 0 and refuses anything else, an options object included; `notify.email(message, { idempotencyKey })` takes its key in either place, and two different ones are `bad_request`, and `jobs.list("name")` is `bad_request` — pass `list({ job: "name" })`; `RUN_STATUSES` and `TERMINAL_STATUSES` are read-only (`add` throws). Go adds `write_failed` (a local disk write), `scratch_unavailable`, `entropy_unavailable` |
 | jobs | `queue_full` (429, **retryable**, `retry_after`; its hint is `toft job runs --app <slug>`, naming the app; the body's `in_flight` is the runs waiting in the queue, beside `limit`, the install's `max_queued_runs_per_app` — runs already running do not count against it), `wait_timeout` (**retryable**; the run is still going — in Go also a ctx whose deadline passed; a Go ctx cancelled outright is `wait_cancelled`, not retryable), `viewer_anonymous` (403), `act_for_required` (403: cancelling a run a person started that has not finished — only that person may; a finished one answers as a no-op), `job_send_only`, `param_*`, `idempotency_key_reused` (409: the same key with a different job, params or `scheduled_for`), `params_too_large` (413; the body's `limit_bytes`, 65536 — Python `e.body["limit_bytes"]`, Node `err.body.limit_bytes`, Go `e.Body["limit_bytes"]` (a `float64`), R `e$body$limit_bytes`) |
 | storage | `not_mapped`, `ambiguous_mount`, `not_mounted`, `insufficient_access`, `already_exists`, `not_found`, `not_a_store`, `invalid_name`, `store_uploads_off` (404) |
 | identity / data | `viewer_identity_disabled`, `version_conflict`, `rate_limited` (**retryable**), `too_large` (413: a document over 256 KiB; the body's `limit` is 262144) |
@@ -666,32 +666,65 @@ A job may use one too.
 ### Calling a model
 
 Where an administrator attached **Amazon Bedrock** or **OpenRouter** to the app,
-call models with the provider's own client — no Toft SDK call, and no key of
-your own. Toft sets the client's environment when the app starts, with the
-app's own token as the key, and every call goes through Toft, which holds the
-real credential, meters the call and enforces the app's budget.
+call models with the provider's own client — no key of your own. Toft sets the
+client's environment when the app starts, with the app's own token as the key,
+and every call goes through Toft, which holds the real credential, meters the
+call and enforces the app's budget.
 
 | Attached | Toft sets | So this works unchanged |
 |---|---|---|
-| Bedrock | `AWS_BEARER_TOKEN_BEDROCK`, `AWS_ENDPOINT_URL_BEDROCK_RUNTIME`, `ANTHROPIC_BEDROCK_BASE_URL`, and `AWS_REGION` if you set none | `boto3.client("bedrock-runtime").converse(...)`, the AWS SDK for JavaScript, Go and R (paws), Anthropic's `AnthropicBedrock()` |
+| Bedrock | `AWS_BEARER_TOKEN_BEDROCK`, `AWS_ENDPOINT_URL_BEDROCK_RUNTIME`, `ANTHROPIC_BEDROCK_BASE_URL`, and `AWS_REGION` / `AWS_DEFAULT_REGION` if you set neither | `boto3.client("bedrock-runtime").converse(...)`, the AWS SDK for JavaScript, Go and R (paws), Anthropic's `AnthropicBedrock()` |
 | OpenRouter | `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` | `OpenAI(base_url=os.environ["OPENROUTER_BASE_URL"], api_key=os.environ["OPENROUTER_API_KEY"])` — an OpenAI client needs `base_url` passed; Toft never sets `OPENAI_BASE_URL` |
 
+**Name a label as the model, never a provider's model id.** Every connection has
+`default`; an administrator can add others (`fast`, `deep`, …) and point any of
+them at a different model without the app changing — the label is resolved at
+each call. A provider id (`us.anthropic.claude-…`, `openai/gpt-4o-mini`) is
+refused **`label_unknown`** (403), its message naming the labels there are.
+
 ```python
-import boto3
+import boto3, os
 br = boto3.client("bedrock-runtime")          # endpoint, token and region from the environment
-r = br.converse(modelId="us.anthropic.claude-haiku-4-5-20251001-v1:0",
+r = br.converse(modelId="default",            # a label, not a model id
                 messages=[{"role": "user", "content": [{"text": "Summarise this"}]}])
+
+from openai import OpenAI
+client = OpenAI(base_url=os.environ["OPENROUTER_BASE_URL"], api_key=os.environ["OPENROUTER_API_KEY"])
+r = client.chat.completions.create(model="default",
+                                   messages=[{"role": "user", "content": "Summarise this"}])
 ```
 
+**`toft.models()` lists what this app may call** — one entry per label, each
+kind's default first: `kind` (`bedrock` / `openrouter`), `name` (what you pass),
+`model` (what it resolves to now — informational, refused as a model name),
+`display_name`, the four prices in dollars per million tokens (`input_per_mtok`,
+`output_per_mtok`, `cache_read_per_mtok`, `cache_write_per_mtok`) and `default`
+(true on each kind's default). Empty when no model connection is attached and
+switched on. Read at the call, never cached; it works from a job too.
+
+```python
+for m in toft.models():
+    print(m.kind, m.name, "->", m.model, m.input_per_mtok, m.output_per_mtok)
+```
+
+Node `await toft.models()` → `{ kind, name, model, displayName, inputPerMtok,
+outputPerMtok, cacheReadPerMtok, cacheWritePerMtok, default }`; Go
+`toft.Models(ctx)` → `[]toft.ModelLabel` (`Name`, `Model`, `DisplayName`,
+`InputPerMTok`, …, `Default`); R `models()` → a list of lists with Python's
+names (`m$name`, `m$input_per_mtok`). `toft models <app>` prints the same list
+from outside.
+
 - **Check first**: `toft.app.can("bedrock")` / `can("openrouter")` is true while
-  it is attached; say on the page that the app has no model access when it is not.
-- **Only the models the connection offers.** Anything else is refused
-  `model_not_offered`; OpenRouter's `GET /models` through `OPENROUTER_BASE_URL`
-  lists what is offered. `InvokeModel` works for Anthropic models only — call any
-  other model with `converse`.
-- **Refusals arrive as the SDK's own error**, with Toft's code at the start of the
-  message: `toft: model_budget_exceeded: …` (429, the app's daily or monthly
-  budget is spent), `model_calls_in_flight` (429, eight calls already open — wait),
+  it is attached, and `toft.models()` is empty while nothing is; say on the page
+  that the app has no model access when it has none.
+- **`InvokeModel` works when the label resolves to an Anthropic model**;
+  through a label on any other model it is `invoke_not_offered` (400) — call it
+  with `converse`. OpenRouter's `GET /models` through `OPENROUTER_BASE_URL` lists
+  the labels as model ids.
+- **Refusals arrive as the provider SDK's own error**, with Toft's code at the
+  start of the message: `toft: label_unknown: …` (403, a name that is not a
+  label), `model_budget_exceeded` (429, the app's daily or monthly budget is
+  spent), `model_calls_in_flight` (429, eight calls already open — wait),
   `bedrock_not_attached` / `openrouter_not_attached`, `bedrock_disabled`,
   `invoke_not_offered`. A budget refusal is not worth retrying until the day or
   month turns.
