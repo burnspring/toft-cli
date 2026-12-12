@@ -131,7 +131,7 @@ file with a secret in it never become one file.
 ## In CI
 
 Have an administrator create a deploy key (`toftd_`, **Admin → Deploy keys**) —
-or use a personal key (`toftu_`, **Your account → Credentials**) — put it in the
+or use a personal key (`toftu_`, **Your account → API keys**) — put it in the
 runner's secret store, and:
 
 ```bash

@@ -97,7 +97,7 @@ install came from somewhere else — a stored default or a different `--install`
   arrives via `--token-stdin` or the environment.
 - **A person holds at most ten keys, expired ones included.** `toft login` does
   not revoke the key it replaces, so the eleventh mint is a 409
-  `key_limit_reached`. Revoke under *Your account → Credentials*.
+  `key_limit_reached`. Revoke under *Your account → API keys*.
 - **A deploy key belongs to nobody**: `toft create` with one needs
   `--owner-group <name|id>` (see below). A deploy-scoped deploy key may create
   apps, set env vars, and — only if an administrator minted it with
